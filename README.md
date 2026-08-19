@@ -2,6 +2,21 @@
 
 Welcome to the partiq R&D candidate exercise!
 
+## How to work on this exercise
+
+**Do not push branches to this repository.** Work on your own fork so your solution stays private from other candidates.
+
+1. **Fork** this repo to your GitHub account (Fork button, top right).
+2. **Clone your fork** (not the partiqorg repo):
+   ```bash
+   git clone https://github.com/YOUR-USERNAME/partiq-candidate-test.git
+   cd partiq-candidate-test
+   ```
+3. **Create a branch** on your fork, e.g. `your-name-solution`.
+4. **Push to your fork** and open a pull request to `partiqorg/partiq-candidate-test` → `main` when you are ready to submit.
+
+You will only see `main` here plus the branches on **your** fork. Other candidates' work lives on their own forks and is not visible in this repo.
+
 ## Background
 
 partiq is a party management platform for community-driven event organizers. One of our core features is **live check-in tracking** — as guests arrive at a venue, their tickets are scanned, and organizers can see real-time stats on a dashboard.
