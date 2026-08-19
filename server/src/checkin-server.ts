@@ -4,13 +4,14 @@ import { createServer } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
 
 import { PARTY } from './data/party';
-import { ticketHolders } from './data/ticket-holders';
+import { ticketHolders, getTicketHolderById } from './data/ticket-holders';
 import {
   generateCheckIn,
   getRecentCheckIns,
   getCheckInStats,
   searchTicketHolders,
   getAllCheckIns,
+  checkInTicketHolderById,
 } from './data/generator';
 import { WebSocketMessage } from './types';
 
@@ -91,6 +92,50 @@ app.get('/api/check-ins', (req: Request, res: Response) => {
 // GET /api/check-ins/all - Get all check-ins (for initial load)
 app.get('/api/check-ins/all', (_req: Request, res: Response) => {
   res.json({ checkIns: getAllCheckIns() });
+});
+
+// POST /api/check-ins/:ticketHolderId - Check in a specific ticket holder
+app.post('/api/check-ins/:ticketHolderId', (req: Request, res: Response) => {
+  const rawTicketHolderId = req.params.ticketHolderId;
+  const ticketHolderId = Array.isArray(rawTicketHolderId)
+    ? rawTicketHolderId[0]
+    : rawTicketHolderId;
+
+  const holder = getTicketHolderById(ticketHolderId);
+  if (!holder) {
+    res.status(404).json({ error: 'Ticket holder not found' });
+    return;
+  }
+
+  if (holder.checkedIn) {
+    res.status(409).json({
+      error: 'Already checked in',
+      checkInTime: holder.checkInTime,
+    });
+    return;
+  }
+
+  const event = checkInTicketHolderById(ticketHolderId);
+  if (!event) {
+    // Safety net for unexpected state drift after pre-checks.
+    res.status(409).json({
+      error: 'Already checked in',
+      checkInTime: holder.checkInTime,
+    });
+    return;
+  }
+
+  broadcast({
+    type: 'check-in',
+    data: event,
+  });
+
+  broadcast({
+    type: 'stats-update',
+    data: getCheckInStats(),
+  });
+
+  res.json(event);
 });
 
 // GET /api/ticket-holders - Search ticket holders

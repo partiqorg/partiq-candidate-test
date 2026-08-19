@@ -46,6 +46,10 @@ export function getUncheckedTicketHolders(): TicketHolder[] {
   return ticketHolders.filter((h) => !h.checkedIn);
 }
 
+export function getTicketHolderById(id: string): TicketHolder | null {
+  return ticketHolders.find((h) => h.id === id) ?? null;
+}
+
 // Helper to check in a ticket holder
 export function checkInTicketHolder(id: string): TicketHolder | null {
   const holder = ticketHolders.find((h) => h.id === id);
