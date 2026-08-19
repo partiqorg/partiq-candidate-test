@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import { CheckInEvent, CheckInStats } from '../types';
+import { CheckInEvent, CheckInStats, TicketHolder } from '../types';
 import { ticketHolders, checkInTicketHolder, getRandomUncheckedHolder } from './ticket-holders';
 import { TICKET_TYPES } from './party';
 
@@ -7,30 +7,39 @@ import { TICKET_TYPES } from './party';
 const recentCheckIns: CheckInEvent[] = [];
 const MAX_RECENT_CHECKINS = 100;
 
-export function generateCheckIn(): CheckInEvent | null {
-  const holder = getRandomUncheckedHolder();
-  if (!holder) return null;
-
-  const checkedInHolder = checkInTicketHolder(holder.id);
-  if (!checkedInHolder) return null;
-
-  const event: CheckInEvent = {
+function createCheckInEvent(holder: TicketHolder): CheckInEvent {
+  return {
     id: uuidv4(),
-    ticketHolderId: checkedInHolder.id,
-    ticketHolderName: checkedInHolder.name,
-    ticketTypeId: checkedInHolder.ticketTypeId,
-    ticketTypeName: checkedInHolder.ticketTypeName,
-    ticketTypeColor: checkedInHolder.ticketTypeColor,
-    timestamp: checkedInHolder.checkInTime!,
+    ticketHolderId: holder.id,
+    ticketHolderName: holder.name,
+    ticketTypeId: holder.ticketTypeId,
+    ticketTypeName: holder.ticketTypeName,
+    ticketTypeColor: holder.ticketTypeColor,
+    timestamp: holder.checkInTime!,
   };
+}
 
-  // Add to recent check-ins
+function recordCheckInEvent(event: CheckInEvent): void {
   recentCheckIns.unshift(event);
   if (recentCheckIns.length > MAX_RECENT_CHECKINS) {
     recentCheckIns.pop();
   }
+}
 
+export function checkInTicketHolderById(id: string): CheckInEvent | null {
+  const checkedInHolder = checkInTicketHolder(id);
+  if (!checkedInHolder) return null;
+
+  const event = createCheckInEvent(checkedInHolder);
+  recordCheckInEvent(event);
   return event;
+}
+
+export function generateCheckIn(): CheckInEvent | null {
+  const holder = getRandomUncheckedHolder();
+  if (!holder) return null;
+
+  return checkInTicketHolderById(holder.id);
 }
 
 export function getRecentCheckIns(limit: number = 20): CheckInEvent[] {
